@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { McpManager } from "../src/mcp.js";
 import { FileAuthStore } from "../src/storage.js";
 
-test("a new URL under the same MCP server key triggers fresh OAuth discovery", async (t) => {
+test("a new URL under the same MCP server key triggers fresh OAuth without the old tokens", async (t) => {
 	const directory = mkdtempSync(join(tmpdir(), "slack-agent-oauth-"));
 	t.after(() => rmSync(directory, { recursive: true, force: true }));
 	const store = new FileAuthStore(join(directory, "auth.json"));
@@ -14,10 +14,17 @@ test("a new URL under the same MCP server key triggers fresh OAuth discovery", a
 	const moved = "https://moved.example";
 	const issuer = "https://issuer.example";
 	const discoveries: string[] = [];
+	let registrations = 0;
+	let refreshAttempts = 0;
+	const movedAuthorizationHeaders: (string | null)[] = [];
 
 	t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = new URL(String(input));
 		if (url.pathname === "/mcp") {
+			if (url.origin === moved) {
+				movedAuthorizationHeaders.push(new Headers(init?.headers).get("authorization"));
+				assert.equal(store.getCodeVerifier("U1", "google"), undefined);
+			}
 			const metadata = new URL("/.well-known/oauth-protected-resource/mcp", url);
 			return new Response(null, {
 				status: 401,
@@ -43,12 +50,23 @@ test("a new URL under the same MCP server key triggers fresh OAuth discovery", a
 			});
 		}
 		if (url.href === `${issuer}/register`) {
-			return Response.json({ ...JSON.parse(String(init?.body)), client_id: "public-client" });
+			return Response.json({
+				...JSON.parse(String(init?.body)),
+				client_id: `public-client-${++registrations}`,
+			});
+		}
+		if (url.href === `${issuer}/token`) {
+			const form = new URLSearchParams(String(init?.body));
+			assert.equal(form.get("grant_type"), "refresh_token");
+			assert.equal(form.get("refresh_token"), "old-refresh-token");
+			assert.equal(form.get("resource"), `${moved}/mcp`);
+			refreshAttempts++;
+			return Response.json({ error: "invalid_target" }, { status: 400 });
 		}
 		throw new Error(`Unexpected request: ${url}`);
 	});
 
-	for (const origin of [original, original, moved]) {
+	for (const [call, origin] of [original, original, moved].entries()) {
 		const manager = new McpManager(
 			[{ key: "google", url: `${origin}/mcp` }],
 			store,
@@ -58,7 +76,22 @@ test("a new URL under the same MCP server key triggers fresh OAuth discovery", a
 		assert.equal(session.status, "needs-auth");
 		assert.equal(session.authorizationUrl?.searchParams.get("resource"), `${origin}/mcp`);
 		assert.equal(session.authorizationUrl?.searchParams.get("code_challenge_method"), "S256");
+		assert.equal(
+			session.authorizationUrl?.searchParams.get("client_id"),
+			call === 2 ? "public-client-2" : "public-client-1",
+		);
+		if (call === 1) {
+			store.saveTokens("U1", "google", {
+				access_token: "old-access-token",
+				refresh_token: "old-refresh-token",
+				token_type: "Bearer",
+				issuer,
+			});
+		}
 	}
 
 	assert.deepEqual(discoveries, [original, moved]);
+	assert.equal(refreshAttempts, 0);
+	assert.deepEqual(movedAuthorizationHeaders, [null]);
+	assert.equal(store.getTokens("U1", "google"), undefined);
 });

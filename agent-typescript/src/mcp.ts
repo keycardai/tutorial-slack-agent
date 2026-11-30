@@ -172,14 +172,6 @@ export class McpManager {
 		server: ServerEntry,
 	): Promise<ServerSession> {
 		const authUrlBox: { url: URL | undefined } = { url: undefined };
-		const provider = this.buildProvider(userId, server, (url) => {
-			authUrlBox.url = url;
-		});
-		const client = new Client({ name: "tutorial-slack-agent", version: "0.1.0" });
-		const transport = new StreamableHTTPClientTransport(new URL(server.url), {
-			authProvider: provider,
-		});
-
 		const session: ServerSession = {
 			serverKey: server.key,
 			serverUrl: server.url,
@@ -188,7 +180,14 @@ export class McpManager {
 			authorizationUrl: undefined,
 		};
 
+		let transport: StreamableHTTPClientTransport | undefined;
 		try {
+			const serverUrl = new URL(server.url);
+			const provider = this.buildProvider(userId, server, (url) => {
+				authUrlBox.url = url;
+			});
+			const client = new Client({ name: "tutorial-slack-agent", version: "0.1.0" });
+			transport = new StreamableHTTPClientTransport(serverUrl, { authProvider: provider });
 			// If the server answers 401, the MCP SDK runs the full pre-auth
 			// flow inside connect(): discovery, DCR, PKCE, and a call to our
 			// provider's redirectToAuthorization, then throws UnauthorizedError.
@@ -196,7 +195,7 @@ export class McpManager {
 			session.status = "ready";
 			session.client = client;
 		} catch (error) {
-			await transport.close().catch(() => {});
+			await transport?.close().catch(() => {});
 			if (error instanceof UnauthorizedError) {
 				session.status = "needs-auth";
 				session.authorizationUrl = authUrlBox.url;

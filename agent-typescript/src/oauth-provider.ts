@@ -44,6 +44,7 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 		private readonly hooks: AuthFlowHooks,
 	) {
 		const { key: serverKey, url: serverUrl } = server;
+		store.prepareForServer(userId, serverKey, serverUrl);
 		const metadata: OAuthClientMetadata = {
 			client_name: "tutorial-slack-agent",
 			redirect_uris: [redirectUrl],
@@ -59,8 +60,8 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 				save: (tokens) => store.saveTokens(userId, serverKey, tokens),
 			},
 			discoveryStateStore: {
-				get: () => store.getDiscoveryState(userId, serverKey, serverUrl),
-				save: (state) => store.saveDiscoveryState(userId, serverKey, serverUrl, state),
+				get: () => store.getDiscoveryState(userId, serverKey),
+				save: (state) => store.saveDiscoveryState(userId, serverKey, state),
 			},
 			codeVerifierStore: {
 				get: () => {

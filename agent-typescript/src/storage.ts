@@ -17,10 +17,11 @@ import type {
 } from "@modelcontextprotocol/client";
 
 interface AuthRecord {
+	serverUrl?: string;
 	tokens?: StoredOAuthTokens;
 	codeVerifier?: string;
 	clientInformation?: StoredOAuthClientInformation;
-	discoveryState?: { serverUrl: string; state: OAuthDiscoveryState };
+	discoveryState?: OAuthDiscoveryState;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -29,6 +30,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export class FileAuthStore {
 	constructor(private readonly path: string) {}
+
+	prepareForServer(userId: string, serverKey: string, serverUrl: string): void {
+		const all = this.readAll();
+		const key = this.key(userId, serverKey);
+		const existing = all[key];
+		if (isRecord(existing) && existing.serverUrl === serverUrl) {
+			return;
+		}
+		all[key] = { serverUrl };
+		this.writeAll(all);
+	}
 
 	getTokens(userId: string, serverKey: string): StoredOAuthTokens | undefined {
 		return this.record(userId, serverKey).tokens;
@@ -81,13 +93,12 @@ export class FileAuthStore {
 		this.update(userId, serverKey, { clientInformation });
 	}
 
-	getDiscoveryState(userId: string, serverKey: string, serverUrl: string): OAuthDiscoveryState | undefined {
-		const discovery = this.record(userId, serverKey).discoveryState;
-		return discovery?.serverUrl === serverUrl ? discovery.state : undefined;
+	getDiscoveryState(userId: string, serverKey: string): OAuthDiscoveryState | undefined {
+		return this.record(userId, serverKey).discoveryState;
 	}
 
-	saveDiscoveryState(userId: string, serverKey: string, serverUrl: string, state: OAuthDiscoveryState): void {
-		this.update(userId, serverKey, { discoveryState: { serverUrl, state } });
+	saveDiscoveryState(userId: string, serverKey: string, discoveryState: OAuthDiscoveryState): void {
+		this.update(userId, serverKey, { discoveryState });
 	}
 
 	private key(userId: string, serverKey: string): string {
