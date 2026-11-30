@@ -38,7 +38,9 @@ export class FileAuthStore {
 		if (isRecord(existing) && existing.serverUrl === serverUrl) {
 			return;
 		}
-		all[key] = { serverUrl };
+		all[key] = isRecord(existing) && existing.serverUrl === undefined
+			? { ...existing, serverUrl }
+			: { serverUrl };
 		this.writeAll(all);
 	}
 

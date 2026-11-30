@@ -1,10 +1,33 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { McpManager } from "../src/mcp.js";
 import { FileAuthStore } from "../src/storage.js";
+
+test("an OAuth record without a server URL is stamped without losing its state", (t) => {
+	const directory = mkdtempSync(join(tmpdir(), "slack-agent-oauth-"));
+	t.after(() => rmSync(directory, { recursive: true, force: true }));
+	const path = join(directory, "auth.json");
+	const store = new FileAuthStore(path);
+	const key = "U1::google";
+	const serverUrl = "https://original.example/mcp";
+	const record = {
+		tokens: {
+			access_token: "old-access-token",
+			refresh_token: "old-refresh-token",
+			token_type: "Bearer",
+		},
+		clientInformation: { client_id: "public-client" },
+		codeVerifier: "existing-verifier",
+	};
+	writeFileSync(path, JSON.stringify({ [key]: record }));
+
+	store.prepareForServer("U1", "google", serverUrl);
+
+	assert.deepEqual(JSON.parse(readFileSync(path, "utf8")), { [key]: { ...record, serverUrl } });
+});
 
 test("a new URL under the same MCP server key triggers fresh OAuth without the old tokens", async (t) => {
 	const directory = mkdtempSync(join(tmpdir(), "slack-agent-oauth-"));
