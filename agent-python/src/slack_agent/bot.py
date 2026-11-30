@@ -139,7 +139,7 @@ def build_app(settings: Settings, manager: ClientManager, anthropic: AsyncAnthro
             messages = [{"role": "user", "content": text}]
 
         try:
-            reply = await run_agent(anthropic, client, messages)
+            reply = await run_agent(anthropic, client, messages, settings.anthropic_model)
         except ReauthRequired as exc:
             # A tool failed because the grant was revoked/expired upstream.
             # Clear the stale token and post a fresh authorization link so

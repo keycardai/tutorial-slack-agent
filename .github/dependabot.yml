@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: uv
+    directories:
+      - /agent-python
+      - /google-mcp-server
+    schedule:
+      interval: monthly
+    groups:
+      keycard-python:
+        patterns:
+          - 'keycardai-*'
+
+  - package-ecosystem: npm
+    directory: /agent-typescript
+    schedule:
+      interval: monthly
+    groups:
+      keycard-typescript:
+        patterns:
+          - '@keycardai/*'

@@ -1,0 +1,44 @@
+name: Tutorial checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Smoke test (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - service: agent-python
+            test: python -m unittest discover -s tests
+          - service: google-mcp-server
+            test: python -m pytest
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+          version: '0.13.10'
+      - run: uv sync --locked
+      - run: uv run --locked --no-sync ${{ matrix.test }}
+
+  typescript:
+    name: Type-check (agent-typescript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npx --no-install tsc --noEmit

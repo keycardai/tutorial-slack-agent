@@ -5,7 +5,8 @@ Tools for Google Docs: create_document, read_document, append_text, replace_text
 
 from typing import Any
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
+from keycardai.fastmcp import AccessContext
 
 from ..auth import auth_provider, get_google_token, GOOGLE_API_URL
 from ..client import GoogleClientError, request, GOOGLE_DOCS_API_URL
@@ -40,10 +41,9 @@ def register_docs_tools(mcp: FastMCP) -> None:
         name="create_document",
         description="Create a new blank Google Doc with a title. Returns the document ID and URL.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def create_document(
-        ctx: Context,
         title: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Create a new Google Doc.
 
@@ -51,7 +51,6 @@ def register_docs_tools(mcp: FastMCP) -> None:
             title: Title for the new document.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -80,10 +79,9 @@ def register_docs_tools(mcp: FastMCP) -> None:
         name="read_document",
         description="Read the text content of a Google Doc. Returns the full document text extracted from all paragraphs and tables.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def read_document(
-        ctx: Context,
         document_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Read the content of a Google Doc.
 
@@ -91,7 +89,6 @@ def register_docs_tools(mcp: FastMCP) -> None:
             document_id: The ID of the Google Doc to read.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -119,11 +116,10 @@ def register_docs_tools(mcp: FastMCP) -> None:
         name="append_text",
         description="Append text to the end of a Google Doc.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def append_text(
-        ctx: Context,
         document_id: str,
         text: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Append text to the end of a document.
 
@@ -132,7 +128,6 @@ def register_docs_tools(mcp: FastMCP) -> None:
             text: The text to append.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             await request(
@@ -166,13 +161,12 @@ def register_docs_tools(mcp: FastMCP) -> None:
         name="replace_text",
         description="Find and replace all occurrences of a text string in a Google Doc.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def replace_text(
-        ctx: Context,
         document_id: str,
         find_text: str,
         replace_with: str,
         match_case: bool = True,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Find and replace text in a document.
 
@@ -183,7 +177,6 @@ def register_docs_tools(mcp: FastMCP) -> None:
             match_case: Whether the search is case-sensitive (default: True).
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(

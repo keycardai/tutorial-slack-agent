@@ -9,7 +9,8 @@ import base64
 from email.message import EmailMessage
 from typing import Any
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
+from keycardai.fastmcp import AccessContext
 
 from ..auth import auth_provider, get_google_token, GOOGLE_API_URL
 from ..client import GoogleClientError, request, GOOGLE_GMAIL_API_URL
@@ -102,12 +103,11 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="search_emails",
         description="Search Gmail messages using Gmail search query syntax (e.g., 'from:user@example.com', 'subject:report', 'is:unread', 'after:2025/01/01'). Returns message metadata for each result.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def search_emails(
-        ctx: Context,
         query: str = "",
         max_results: int = 10,
         page_token: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Search for Gmail messages.
 
@@ -117,7 +117,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             page_token: Token for fetching the next page of results.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -174,10 +173,9 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="read_email",
         description="Read the full content of a Gmail message by its ID. Returns headers, body text, and attachment metadata.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def read_email(
-        ctx: Context,
         message_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Read a full email message.
 
@@ -185,7 +183,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             message_id: The Gmail message ID.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -237,14 +234,13 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="send_email",
         description="Send an email via Gmail.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def send_email(
-        ctx: Context,
         to: str,
         subject: str,
         body: str,
         cc: str | None = None,
         bcc: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Send an email.
 
@@ -256,7 +252,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             bcc: BCC recipient email address.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             raw = _build_raw_message(to, subject, body, cc=cc, bcc=bcc)
@@ -286,14 +281,13 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="create_draft",
         description="Create a draft email in Gmail without sending it.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def create_draft(
-        ctx: Context,
         to: str,
         subject: str,
         body: str,
         cc: str | None = None,
         bcc: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Create an email draft.
 
@@ -305,7 +299,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             bcc: BCC recipient email address.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             raw = _build_raw_message(to, subject, body, cc=cc, bcc=bcc)
@@ -336,10 +329,9 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="get_thread",
         description="Get all messages in a Gmail thread by thread ID. Returns the full conversation.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def get_thread(
-        ctx: Context,
         thread_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Get all messages in a thread.
 
@@ -347,7 +339,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             thread_id: The Gmail thread ID.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -389,13 +380,11 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="list_labels",
         description="List all Gmail labels (inbox, sent, custom labels, etc.).",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def list_labels(
-        ctx: Context,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """List all labels in the user's Gmail account."""
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -428,12 +417,11 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="modify_message",
         description="Modify the labels on a Gmail message. Use to mark as read (remove 'UNREAD'), archive (remove 'INBOX'), star (add 'STARRED'), etc.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def modify_message(
-        ctx: Context,
         message_id: str,
         add_label_ids: list[str] | None = None,
         remove_label_ids: list[str] | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Modify labels on a message.
 
@@ -443,7 +431,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             remove_label_ids: Label IDs to remove (e.g., ['UNREAD', 'INBOX']).
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -471,10 +458,9 @@ def register_gmail_tools(mcp: FastMCP) -> None:
         name="trash_message",
         description="Move a Gmail message to the trash.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def trash_message(
-        ctx: Context,
         message_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Trash a message.
 
@@ -482,7 +468,6 @@ def register_gmail_tools(mcp: FastMCP) -> None:
             message_id: The Gmail message ID.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(

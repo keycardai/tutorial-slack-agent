@@ -24,7 +24,6 @@ from keycardai.mcp.client import Client
 
 logger = logging.getLogger(__name__)
 
-MODEL = "claude-sonnet-4-6"
 MAX_TOKENS = 4096
 MAX_ITERATIONS = 10
 
@@ -95,7 +94,7 @@ def _tool_definitions(client: Client, tool_infos: list[Any]) -> tuple[list[dict[
             {
                 "name": name,
                 "description": info.tool.description or info.tool.name,
-                "input_schema": info.tool.inputSchema
+                "input_schema": info.tool.input_schema
                 or {"type": "object", "properties": {}},
             }
         )
@@ -120,12 +119,11 @@ async def _execute_tool(
 
     text_parts = [c.text for c in result.content if hasattr(c, "text")]
     text = "\n".join(text_parts) if text_parts else "(empty result)"
-    structured = getattr(result, "structuredContent", None)
-    return text, bool(result.isError), structured
+    return text, result.is_error, result.structured_content
 
 
 async def run_agent(
-    anthropic: AsyncAnthropic, client: Client, messages: list[dict[str, Any]]
+    anthropic: AsyncAnthropic, client: Client, messages: list[dict[str, Any]], model: str
 ) -> str:
     """Answer the latest user message, executing MCP tools as needed.
 
@@ -139,7 +137,7 @@ async def run_agent(
 
     for _ in range(MAX_ITERATIONS):
         response = await anthropic.messages.create(
-            model=MODEL,
+            model=model,
             max_tokens=MAX_TOKENS,
             system=system,
             tools=tools,

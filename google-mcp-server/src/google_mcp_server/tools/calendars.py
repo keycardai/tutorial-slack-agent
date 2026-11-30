@@ -4,7 +4,8 @@ Tools for Google Calendar: list_calendars, list_events, get_event,
 create_event, update_event, delete_event.
 """
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
+from keycardai.fastmcp import AccessContext
 
 from ..auth import auth_provider, get_google_token, GOOGLE_API_URL
 from ..client import GoogleClientError, request
@@ -17,11 +18,10 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         name="list_calendars",
         description="List the user's Google calendars. Returns calendar id, name, time zone, and access role.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def list_calendars(
-        ctx: Context,
         max_results: int = 100,
         page_token: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """List calendars the user has access to.
 
@@ -30,7 +30,6 @@ def register_calendar_tools(mcp: FastMCP) -> None:
             page_token: Token for fetching the next page of results.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -70,9 +69,7 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         name="list_events",
         description="List events from a Google Calendar. Supports time range filtering, text search, and pagination. Times use RFC 3339 format (e.g., '2025-01-15T09:00:00-07:00').",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def list_events(
-        ctx: Context,
         calendar_id: str = "primary",
         time_min: str | None = None,
         time_max: str | None = None,
@@ -81,6 +78,7 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         page_token: str | None = None,
         single_events: bool = True,
         order_by: str | None = "startTime",
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """List events from a calendar.
 
@@ -95,7 +93,6 @@ def register_calendar_tools(mcp: FastMCP) -> None:
             order_by: Sort order - "startTime" (requires single_events=True) or "updated".
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -145,11 +142,10 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         name="get_event",
         description="Get details of a specific calendar event by its ID.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def get_event(
-        ctx: Context,
         event_id: str,
         calendar_id: str = "primary",
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Get a single event's details.
 
@@ -158,7 +154,6 @@ def register_calendar_tools(mcp: FastMCP) -> None:
             calendar_id: Calendar ID (default: "primary").
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -193,9 +188,7 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         name="create_event",
         description="Create a new calendar event. Times use RFC 3339 format (e.g., '2025-01-15T09:00:00-07:00'). Attendees are specified as a list of email addresses.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def create_event(
-        ctx: Context,
         summary: str,
         start_time: str,
         end_time: str,
@@ -204,6 +197,7 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         location: str | None = None,
         attendees: list[str] | None = None,
         time_zone: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Create a new event on a calendar.
 
@@ -218,7 +212,6 @@ def register_calendar_tools(mcp: FastMCP) -> None:
             time_zone: Time zone (e.g., "America/Los_Angeles"). Applied to start/end times.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             body = {
@@ -263,9 +256,7 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         name="update_event",
         description="Update an existing calendar event. Only provide fields you want to change. Times use RFC 3339 format.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def update_event(
-        ctx: Context,
         event_id: str,
         calendar_id: str = "primary",
         summary: str | None = None,
@@ -275,6 +266,7 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         location: str | None = None,
         attendees: list[str] | None = None,
         time_zone: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Update fields on an existing event.
 
@@ -290,7 +282,6 @@ def register_calendar_tools(mcp: FastMCP) -> None:
             time_zone: Time zone for start/end times.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             body = {}
@@ -336,11 +327,10 @@ def register_calendar_tools(mcp: FastMCP) -> None:
         name="delete_event",
         description="Delete a calendar event by its ID.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def delete_event(
-        ctx: Context,
         event_id: str,
         calendar_id: str = "primary",
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Delete an event from a calendar.
 
@@ -349,7 +339,6 @@ def register_calendar_tools(mcp: FastMCP) -> None:
             calendar_id: Calendar ID (default: "primary").
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             await request(

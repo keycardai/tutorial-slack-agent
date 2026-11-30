@@ -4,6 +4,8 @@ A remote [MCP](https://modelcontextprotocol.io/) server for Google Calendar, Dri
 
 Keycard sits in front of the server and handles the OAuth work: it authenticates incoming MCP clients, runs the Google consent flow for each user, and exchanges the caller's token for a Google API access token on every tool call. The server itself never stores Google credentials.
 
+The server uses `keycardai-fastmcp` with FastMCP 4 and `keycardai-oauth` for its application credentials.
+
 ## Features
 
 - **Calendar**: list calendars, list/search events, create, update, and delete events
@@ -28,7 +30,7 @@ In the [Keycard Console](https://console.keycard.ai):
    - `https://www.googleapis.com/auth/documents`
    - `https://www.googleapis.com/auth/gmail.modify`
    - `https://www.googleapis.com/auth/spreadsheets`
-2. **Register this MCP server** as a resource in the zone. Use the identifier `http://localhost:8000/mcp` for local development (including the `/mcp` path: that is the exact resource clients request a token for). Set `MCP_SERVER_URL` to the base URL `http://localhost:8000`; the server appends `/mcp` when it advertises the resource.
+2. **Register this MCP server** as a resource in the zone. Use the identifier `http://localhost:8000/mcp` for local development (including the `/mcp` path: that is the exact resource clients request a token for). Set `MCP_SERVER_URL` to the base URL `http://localhost:8000/`; the server appends `mcp` when it advertises the resource.
 3. **Create client credentials** for the MCP server and note the client ID and secret.
 4. **Grant the server access** to the Google resource.
 
@@ -45,7 +47,7 @@ Copy `.env.example` to `.env` and fill in your values:
 | `KEYCARD_CLIENT_SECRET` | Yes* | Client secret issued by Keycard for this MCP server |
 | `KEYCARD_CREDENTIAL_TYPE` | No | `client_secret` (default) or `web_identity` |
 | `KEYCARD_WEB_IDENTITY_KEY_STORAGE_DIR` | No | Key storage directory for `web_identity` (default `./server_keys`) |
-| `MCP_SERVER_URL` | Yes | Public URL of this server, as registered in Keycard (default `http://localhost:8000`) |
+| `MCP_SERVER_URL` | No | Public base URL of this server (default `http://localhost:8000/`) |
 | `GOOGLE_API_RESOURCE` | Yes | Resource identifier of the Google API as registered in Keycard. Must match the Keycard resource exactly; the catalog Google Calendar resource is `https://www.googleapis.com/calendar/v3`. A mismatch fails at the first tool call with "Token exchange failed" |
 | `PORT` | No | Port to listen on (default `8000`) |
 

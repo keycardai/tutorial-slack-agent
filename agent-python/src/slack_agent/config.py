@@ -37,6 +37,7 @@ class Settings:
     slack_bot_token: str
     slack_app_token: str
     anthropic_api_key: str
+    anthropic_model: str
     mcp_servers: list[ServerEntry]
     port: int
     base_url: str
@@ -92,6 +93,7 @@ def load_settings() -> Settings:
         slack_bot_token=os.environ["SLACK_BOT_TOKEN"],
         slack_app_token=os.environ["SLACK_APP_TOKEN"],
         anthropic_api_key=os.environ["ANTHROPIC_API_KEY"],
+        anthropic_model=os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-4-6",
         mcp_servers=servers,
         port=port,
         base_url=base_url,

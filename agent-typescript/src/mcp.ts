@@ -10,9 +10,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport, UnauthorizedError } from "@modelcontextprotocol/client";
 import type { ServerEntry } from "./config.js";
 import { SlackUserOAuthProvider } from "./oauth-provider.js";
 import type { FileAuthStore } from "./storage.js";
@@ -78,6 +76,7 @@ export class McpManager {
 	async completeAuthorization(
 		state: string,
 		code: string,
+		issuer?: string,
 	): Promise<PendingAuthorization> {
 		const pending = this.pendingStates.get(state);
 		if (!pending) {
@@ -97,7 +96,7 @@ export class McpManager {
 		const transport = new StreamableHTTPClientTransport(new URL(server.url), {
 			authProvider: provider,
 		});
-		await transport.finishAuth(code);
+		await transport.finishAuth(code, issuer);
 
 		const session = await this.connectServer(pending.userId, server);
 		let sessions = this.sessionsByUser.get(pending.userId);

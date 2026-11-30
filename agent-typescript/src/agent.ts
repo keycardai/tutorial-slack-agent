@@ -17,7 +17,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { ReadySession } from "./mcp.js";
 
-const MODEL = "claude-sonnet-4-6";
 const MAX_TOKENS = 4096;
 const MAX_ITERATIONS = 10;
 
@@ -160,6 +159,7 @@ export async function runAgent(
 	anthropic: Anthropic,
 	sessions: ReadySession[],
 	messages: Anthropic.Messages.MessageParam[],
+	model: string,
 ): Promise<string> {
 	const { definitions, routes } = await collectTools(sessions);
 	const today = new Date().toISOString().slice(0, 10);
@@ -168,7 +168,7 @@ export async function runAgent(
 
 	for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
 		const response = await anthropic.messages.create({
-			model: MODEL,
+			model,
 			max_tokens: MAX_TOKENS,
 			system,
 			tools: definitions,

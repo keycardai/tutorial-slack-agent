@@ -47,6 +47,7 @@ async function main(): Promise<void> {
 		void (async () => {
 			const code = typeof req.query.code === "string" ? req.query.code : undefined;
 			const state = typeof req.query.state === "string" ? req.query.state : undefined;
+			const issuer = typeof req.query.iss === "string" ? req.query.iss : undefined;
 			const oauthError = typeof req.query.error === "string" ? req.query.error : undefined;
 
 			if (oauthError || !code || !state) {
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
 			}
 
 			try {
-				const { userId, serverKey } = await manager.completeAuthorization(state, code);
+				const { userId, serverKey } = await manager.completeAuthorization(state, code, issuer);
 				// Best-effort DM; the browser page already confirms success.
 				try {
 					await app.client.chat.postMessage({
