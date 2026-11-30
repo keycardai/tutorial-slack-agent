@@ -157,7 +157,7 @@ export class McpManager {
 		server: ServerEntry,
 		onAuthorizationUrl: (url: URL) => void,
 	): SlackUserOAuthProvider {
-		return new SlackUserOAuthProvider(userId, server.key, this.store, this.redirectUri, {
+		return new SlackUserOAuthProvider(userId, server, this.store, this.redirectUri, {
 			issueState: () => {
 				const state = randomBytes(24).toString("base64url");
 				this.pendingStates.set(state, { userId, serverKey: server.key });

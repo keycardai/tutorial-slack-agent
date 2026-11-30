@@ -21,6 +21,7 @@ import type {
 	OAuthClientMetadata,
 	StoredOAuthClientInformation,
 } from "@modelcontextprotocol/client";
+import type { ServerEntry } from "./config.js";
 import type { FileAuthStore } from "./storage.js";
 
 export interface AuthFlowHooks {
@@ -37,11 +38,12 @@ export interface AuthFlowHooks {
 export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 	constructor(
 		private readonly userId: string,
-		private readonly serverKey: string,
+		private readonly server: ServerEntry,
 		private readonly store: FileAuthStore,
 		redirectUrl: string,
 		private readonly hooks: AuthFlowHooks,
 	) {
+		const { key: serverKey, url: serverUrl } = server;
 		const metadata: OAuthClientMetadata = {
 			client_name: "tutorial-slack-agent",
 			redirect_uris: [redirectUrl],
@@ -57,8 +59,8 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 				save: (tokens) => store.saveTokens(userId, serverKey, tokens),
 			},
 			discoveryStateStore: {
-				get: () => store.getDiscoveryState(userId, serverKey),
-				save: (state) => store.saveDiscoveryState(userId, serverKey, state),
+				get: () => store.getDiscoveryState(userId, serverKey, serverUrl),
+				save: (state) => store.saveDiscoveryState(userId, serverKey, serverUrl, state),
 			},
 			codeVerifierStore: {
 				get: () => {
@@ -82,7 +84,7 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 	 * by saveClientInformation below.
 	 */
 	override clientInformation(): StoredOAuthClientInformation | undefined {
-		return this.store.getClientInformation(this.userId, this.serverKey);
+		return this.store.getClientInformation(this.userId, this.server.key);
 	}
 
 	/**
@@ -90,7 +92,7 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 	 * MCP SDK it may register the client dynamically with Keycard.
 	 */
 	saveClientInformation(clientInformation: StoredOAuthClientInformation): void {
-		this.store.saveClientInformation(this.userId, this.serverKey, clientInformation);
+		this.store.saveClientInformation(this.userId, this.server.key, clientInformation);
 	}
 
 	/** The MCP SDK calls this (if present) to supply the OAuth state parameter. */

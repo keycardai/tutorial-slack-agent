@@ -42,3 +42,4 @@ jobs:
           node-version: '20'
       - run: npm ci
       - run: npx --no-install tsc --noEmit
+      - run: node --import tsx --test tests/oauth-provider.test.ts

@@ -20,7 +20,7 @@ interface AuthRecord {
 	tokens?: StoredOAuthTokens;
 	codeVerifier?: string;
 	clientInformation?: StoredOAuthClientInformation;
-	discoveryState?: OAuthDiscoveryState;
+	discoveryState?: { serverUrl: string; state: OAuthDiscoveryState };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -81,12 +81,13 @@ export class FileAuthStore {
 		this.update(userId, serverKey, { clientInformation });
 	}
 
-	getDiscoveryState(userId: string, serverKey: string): OAuthDiscoveryState | undefined {
-		return this.record(userId, serverKey).discoveryState;
+	getDiscoveryState(userId: string, serverKey: string, serverUrl: string): OAuthDiscoveryState | undefined {
+		const discovery = this.record(userId, serverKey).discoveryState;
+		return discovery?.serverUrl === serverUrl ? discovery.state : undefined;
 	}
 
-	saveDiscoveryState(userId: string, serverKey: string, discoveryState: OAuthDiscoveryState): void {
-		this.update(userId, serverKey, { discoveryState });
+	saveDiscoveryState(userId: string, serverKey: string, serverUrl: string, state: OAuthDiscoveryState): void {
+		this.update(userId, serverKey, { discoveryState: { serverUrl, state } });
 	}
 
 	private key(userId: string, serverKey: string): string {
