@@ -1,25 +1,43 @@
 version: 2
 updates:
   - package-ecosystem: uv
-    directories:
-      - /agent-python
-      - /google-mcp-server
+    directory: /agent-python
     schedule:
       interval: monthly
-    allow:
-      - dependency-name: 'keycardai-*'
     groups:
-      keycard-python:
+      agent-python-version:
+        applies-to: version-updates
         patterns:
-          - 'keycardai-*'
+          - '*'
+      agent-python-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  - package-ecosystem: uv
+    directory: /google-mcp-server
+    schedule:
+      interval: monthly
+    groups:
+      google-mcp-server-version:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      google-mcp-server-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
 
   - package-ecosystem: npm
     directory: /agent-typescript
     schedule:
       interval: monthly
-    allow:
-      - dependency-name: '@keycardai/*'
     groups:
-      keycard-typescript:
+      agent-typescript-version:
+        applies-to: version-updates
         patterns:
-          - '@keycardai/*'
+          - '*'
+      agent-typescript-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
