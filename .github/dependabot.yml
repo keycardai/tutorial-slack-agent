@@ -6,6 +6,8 @@ updates:
       - /google-mcp-server
     schedule:
       interval: monthly
+    allow:
+      - dependency-name: 'keycardai-*'
     groups:
       keycard-python:
         patterns:
@@ -15,6 +17,8 @@ updates:
     directory: /agent-typescript
     schedule:
       interval: monthly
+    allow:
+      - dependency-name: '@keycardai/*'
     groups:
       keycard-typescript:
         patterns:
