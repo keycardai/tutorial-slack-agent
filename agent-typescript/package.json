@@ -14,17 +14,17 @@
 		"dev": "tsx src/main.ts"
 	},
 	"dependencies": {
-		"@anthropic-ai/sdk": "^0.110.0",
+		"@anthropic-ai/sdk": "^1.14.0",
 		"@keycardai/mcp": "2.2.0",
 		"@modelcontextprotocol/client": "^2.2.0",
-		"@slack/bolt": "^4.7.3",
-		"dotenv": "^17.4.2",
-		"express": "^5.2.1"
+		"@slack/bolt": "^5.1.0",
+		"dotenv": "^18.0.10",
+		"express": "^5.3.0"
 	},
 	"devDependencies": {
 		"@types/express": "^5.0.6",
-		"@types/node": "^20.19.24",
-		"tsx": "^4.23.0",
-		"typescript": "^5.9.3"
+		"@types/node": "^26.6.11",
+		"tsx": "^4.23.15",
+		"typescript": "^7.0.2"
 	}
 }
