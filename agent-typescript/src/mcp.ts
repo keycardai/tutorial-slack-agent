@@ -10,9 +10,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport, UnauthorizedError } from "@modelcontextprotocol/client";
 import type { ServerEntry } from "./config.js";
 import { SlackUserOAuthProvider } from "./oauth-provider.js";
 import type { FileAuthStore } from "./storage.js";
@@ -78,6 +76,7 @@ export class McpManager {
 	async completeAuthorization(
 		state: string,
 		code: string,
+		issuer?: string,
 	): Promise<PendingAuthorization> {
 		const pending = this.pendingStates.get(state);
 		if (!pending) {
@@ -97,7 +96,7 @@ export class McpManager {
 		const transport = new StreamableHTTPClientTransport(new URL(server.url), {
 			authProvider: provider,
 		});
-		await transport.finishAuth(code);
+		await transport.finishAuth(code, issuer);
 
 		const session = await this.connectServer(pending.userId, server);
 		let sessions = this.sessionsByUser.get(pending.userId);
@@ -158,7 +157,7 @@ export class McpManager {
 		server: ServerEntry,
 		onAuthorizationUrl: (url: URL) => void,
 	): SlackUserOAuthProvider {
-		return new SlackUserOAuthProvider(userId, server.key, this.store, this.redirectUri, {
+		return new SlackUserOAuthProvider(userId, server, this.store, this.redirectUri, {
 			issueState: () => {
 				const state = randomBytes(24).toString("base64url");
 				this.pendingStates.set(state, { userId, serverKey: server.key });
@@ -173,14 +172,6 @@ export class McpManager {
 		server: ServerEntry,
 	): Promise<ServerSession> {
 		const authUrlBox: { url: URL | undefined } = { url: undefined };
-		const provider = this.buildProvider(userId, server, (url) => {
-			authUrlBox.url = url;
-		});
-		const client = new Client({ name: "tutorial-slack-agent", version: "0.1.0" });
-		const transport = new StreamableHTTPClientTransport(new URL(server.url), {
-			authProvider: provider,
-		});
-
 		const session: ServerSession = {
 			serverKey: server.key,
 			serverUrl: server.url,
@@ -189,7 +180,14 @@ export class McpManager {
 			authorizationUrl: undefined,
 		};
 
+		let transport: StreamableHTTPClientTransport | undefined;
 		try {
+			const serverUrl = new URL(server.url);
+			const provider = this.buildProvider(userId, server, (url) => {
+				authUrlBox.url = url;
+			});
+			const client = new Client({ name: "tutorial-slack-agent", version: "0.1.0" });
+			transport = new StreamableHTTPClientTransport(serverUrl, { authProvider: provider });
 			// If the server answers 401, the MCP SDK runs the full pre-auth
 			// flow inside connect(): discovery, DCR, PKCE, and a call to our
 			// provider's redirectToAuthorization, then throws UnauthorizedError.
@@ -197,7 +195,7 @@ export class McpManager {
 			session.status = "ready";
 			session.client = client;
 		} catch (error) {
-			await transport.close().catch(() => {});
+			await transport?.close().catch(() => {});
 			if (error instanceof UnauthorizedError) {
 				session.status = "needs-auth";
 				session.authorizationUrl = authUrlBox.url;

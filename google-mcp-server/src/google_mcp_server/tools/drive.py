@@ -3,7 +3,8 @@
 Tools for Google Drive: list_files, get_file, get_file_content, delete_file.
 """
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
+from keycardai.fastmcp import AccessContext
 
 from ..auth import auth_provider, get_google_token, GOOGLE_API_URL
 from ..client import GoogleClientError, request
@@ -28,13 +29,12 @@ def register_drive_tools(mcp: FastMCP) -> None:
         name="list_files",
         description="List or search files in Google Drive. Supports Drive search query syntax (e.g., \"name contains 'report'\", \"mimeType='application/pdf'\", \"'folderId' in parents\").",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def list_files(
-        ctx: Context,
         q: str | None = None,
         order_by: str | None = None,
         page_size: int = 20,
         page_token: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """List or search files in Drive.
 
@@ -45,7 +45,6 @@ def register_drive_tools(mcp: FastMCP) -> None:
             page_token: Token for fetching the next page.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -89,10 +88,9 @@ def register_drive_tools(mcp: FastMCP) -> None:
         name="get_file",
         description="Get metadata of a Google Drive file (name, type, size, links, etc.).",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def get_file(
-        ctx: Context,
         file_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Get file metadata.
 
@@ -100,7 +98,6 @@ def register_drive_tools(mcp: FastMCP) -> None:
             file_id: The Drive file ID.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -133,11 +130,10 @@ def register_drive_tools(mcp: FastMCP) -> None:
         name="get_file_content",
         description="Download the content of a Google Drive file. For Google Workspace documents (Docs, Sheets, Slides), exports to text/plain or text/csv by default. For regular files, downloads the raw content. Override the export format with export_mime_type.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def get_file_content(
-        ctx: Context,
         file_id: str,
         export_mime_type: str | None = None,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Download or export file content.
 
@@ -148,7 +144,6 @@ def register_drive_tools(mcp: FastMCP) -> None:
                 Auto-detected if not specified.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             # Step 1: Get file metadata to determine type
@@ -200,10 +195,9 @@ def register_drive_tools(mcp: FastMCP) -> None:
         name="delete_file",
         description="Delete a file from Google Drive.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def delete_file(
-        ctx: Context,
         file_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Delete a file from Drive.
 
@@ -211,7 +205,6 @@ def register_drive_tools(mcp: FastMCP) -> None:
             file_id: The Drive file ID to delete.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             await request(

@@ -1,26 +1,27 @@
 /**
  * A single JSON file holding all per-user OAuth state: tokens, PKCE code
- * verifiers, and Dynamic Client Registration records, keyed by
+ * verifiers, discovery state, and Dynamic Client Registration records, keyed by
  * "<slackUserId>::<serverKey>".
  *
  * Writes are synchronous and atomic (write a temp file, then rename).
- * Synchronous matters here: BaseOAuthClientProvider calls the store's
- * save() without awaiting it, so an async write could lose a race with
- * the next read. A tutorial-grade trade-off; a real deployment would use
- * a database. To force everyone to re-authorize, delete the file.
+ * A real deployment would use a database. To force everyone to re-authorize,
+ * delete the file.
  */
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type {
-	OAuthClientInformationFull,
-	OAuthTokens,
-} from "@modelcontextprotocol/sdk/shared/auth.js";
+	OAuthDiscoveryState,
+	StoredOAuthClientInformation,
+	StoredOAuthTokens,
+} from "@modelcontextprotocol/client";
 
 interface AuthRecord {
-	tokens?: OAuthTokens;
+	serverUrl?: string;
+	tokens?: StoredOAuthTokens;
 	codeVerifier?: string;
-	clientInformation?: OAuthClientInformationFull;
+	clientInformation?: StoredOAuthClientInformation;
+	discoveryState?: OAuthDiscoveryState;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -30,11 +31,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export class FileAuthStore {
 	constructor(private readonly path: string) {}
 
-	getTokens(userId: string, serverKey: string): OAuthTokens | undefined {
+	prepareForServer(userId: string, serverKey: string, serverUrl: string): void {
+		const all = this.readAll();
+		const key = this.key(userId, serverKey);
+		const existing = all[key];
+		if (isRecord(existing) && existing.serverUrl === serverUrl) {
+			return;
+		}
+		all[key] = { serverUrl };
+		this.writeAll(all);
+	}
+
+	getTokens(userId: string, serverKey: string): StoredOAuthTokens | undefined {
 		return this.record(userId, serverKey).tokens;
 	}
 
-	saveTokens(userId: string, serverKey: string, tokens: OAuthTokens): void {
+	saveTokens(userId: string, serverKey: string, tokens: StoredOAuthTokens): void {
 		this.update(userId, serverKey, { tokens });
 	}
 
@@ -69,16 +81,24 @@ export class FileAuthStore {
 	getClientInformation(
 		userId: string,
 		serverKey: string,
-	): OAuthClientInformationFull | undefined {
+	): StoredOAuthClientInformation | undefined {
 		return this.record(userId, serverKey).clientInformation;
 	}
 
 	saveClientInformation(
 		userId: string,
 		serverKey: string,
-		clientInformation: OAuthClientInformationFull,
+		clientInformation: StoredOAuthClientInformation,
 	): void {
 		this.update(userId, serverKey, { clientInformation });
+	}
+
+	getDiscoveryState(userId: string, serverKey: string): OAuthDiscoveryState | undefined {
+		return this.record(userId, serverKey).discoveryState;
+	}
+
+	saveDiscoveryState(userId: string, serverKey: string, discoveryState: OAuthDiscoveryState): void {
+		this.update(userId, serverKey, { discoveryState });
 	}
 
 	private key(userId: string, serverKey: string): string {

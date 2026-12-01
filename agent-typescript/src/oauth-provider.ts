@@ -18,9 +18,10 @@
 
 import { BaseOAuthClientProvider } from "@keycardai/mcp/client/auth/providers/base";
 import type {
-	OAuthClientInformationFull,
 	OAuthClientMetadata,
-} from "@modelcontextprotocol/sdk/shared/auth.js";
+	StoredOAuthClientInformation,
+} from "@modelcontextprotocol/client";
+import type { ServerEntry } from "./config.js";
 import type { FileAuthStore } from "./storage.js";
 
 export interface AuthFlowHooks {
@@ -37,11 +38,13 @@ export interface AuthFlowHooks {
 export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 	constructor(
 		private readonly userId: string,
-		private readonly serverKey: string,
+		private readonly server: ServerEntry,
 		private readonly store: FileAuthStore,
 		redirectUrl: string,
 		private readonly hooks: AuthFlowHooks,
 	) {
+		const { key: serverKey, url: serverUrl } = server;
+		store.prepareForServer(userId, serverKey, serverUrl);
 		const metadata: OAuthClientMetadata = {
 			client_name: "tutorial-slack-agent",
 			redirect_uris: [redirectUrl],
@@ -55,6 +58,10 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 			tokensStore: {
 				get: async () => store.getTokens(userId, serverKey),
 				save: (tokens) => store.saveTokens(userId, serverKey, tokens),
+			},
+			discoveryStateStore: {
+				get: () => store.getDiscoveryState(userId, serverKey),
+				save: (state) => store.saveDiscoveryState(userId, serverKey, state),
 			},
 			codeVerifierStore: {
 				get: () => {
@@ -77,16 +84,16 @@ export class SlackUserOAuthProvider extends BaseOAuthClientProvider {
 	 * We return the Dynamic Client Registration record instead, persisted
 	 * by saveClientInformation below.
 	 */
-	override clientInformation(): OAuthClientInformationFull | undefined {
-		return this.store.getClientInformation(this.userId, this.serverKey);
+	override clientInformation(): StoredOAuthClientInformation | undefined {
+		return this.store.getClientInformation(this.userId, this.server.key);
 	}
 
 	/**
 	 * Declaring this optional OAuthClientProvider method is what tells the
 	 * MCP SDK it may register the client dynamically with Keycard.
 	 */
-	saveClientInformation(clientInformation: OAuthClientInformationFull): void {
-		this.store.saveClientInformation(this.userId, this.serverKey, clientInformation);
+	saveClientInformation(clientInformation: StoredOAuthClientInformation): void {
+		this.store.saveClientInformation(this.userId, this.server.key, clientInformation);
 	}
 
 	/** The MCP SDK calls this (if present) to supply the OAuth state parameter. */

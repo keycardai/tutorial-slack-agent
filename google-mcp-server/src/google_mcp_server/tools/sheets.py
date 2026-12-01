@@ -6,7 +6,8 @@ update_values, append_values, clear_values, add_sheet, batch_get_values.
 
 from urllib.parse import quote
 
-from fastmcp import FastMCP, Context
+from fastmcp import FastMCP
+from keycardai.fastmcp import AccessContext
 
 from ..auth import auth_provider, get_google_token, GOOGLE_API_URL
 from ..client import GoogleClientError, request, GOOGLE_SHEETS_API_URL
@@ -23,10 +24,9 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="create_spreadsheet",
         description="Create a new Google Spreadsheet with a title. Returns the spreadsheet ID and URL.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def create_spreadsheet(
-        ctx: Context,
         title: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Create a new Google Spreadsheet.
 
@@ -34,7 +34,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
             title: Title for the new spreadsheet.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -63,10 +62,9 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="get_spreadsheet",
         description="Get spreadsheet metadata including title and the list of sheet tabs (without grid data).",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def get_spreadsheet(
-        ctx: Context,
         spreadsheet_id: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Get spreadsheet metadata.
 
@@ -74,7 +72,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
             spreadsheet_id: The ID of the spreadsheet.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -112,11 +109,10 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="get_values",
         description="Read cell values from a range in a spreadsheet. Range uses A1 notation (e.g., 'Sheet1!A1:D10').",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def get_values(
-        ctx: Context,
         spreadsheet_id: str,
         range: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Read values from a range.
 
@@ -125,7 +121,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
             range: A1 notation range (e.g., 'Sheet1!A1:D10').
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -150,13 +145,12 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="update_values",
         description="Write values to a range in a spreadsheet. Overwrites existing cells. Uses A1 notation for the range.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def update_values(
-        ctx: Context,
         spreadsheet_id: str,
         range: str,
         values: list[list],
         value_input_option: str = "USER_ENTERED",
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Write values to a range.
 
@@ -168,7 +162,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
                 or 'RAW' (stores input literally).
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -197,14 +190,13 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="append_values",
         description="Append rows to a range/table in a spreadsheet. Finds the next empty row after the given range and inserts there.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def append_values(
-        ctx: Context,
         spreadsheet_id: str,
         range: str,
         values: list[list],
         value_input_option: str = "USER_ENTERED",
         insert_data_option: str = "INSERT_ROWS",
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Append rows to a range.
 
@@ -217,7 +209,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
                 down, or 'OVERWRITE' writes over any existing data.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -250,11 +241,10 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="clear_values",
         description="Clear cell values in a range. Removes content but leaves formatting.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def clear_values(
-        ctx: Context,
         spreadsheet_id: str,
         range: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Clear values from a range.
 
@@ -263,7 +253,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
             range: A1 notation range (e.g., 'Sheet1!A1:B10').
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -288,11 +277,10 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="add_sheet",
         description="Add a new sheet (tab) to an existing spreadsheet. Returns the new sheet's ID and title.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def add_sheet(
-        ctx: Context,
         spreadsheet_id: str,
         sheet_title: str,
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Add a new sheet tab.
 
@@ -301,7 +289,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
             sheet_title: Title for the new sheet.
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             data = await request(
@@ -345,11 +332,10 @@ def register_sheets_tools(mcp: FastMCP) -> None:
         name="batch_get_values",
         description="Read cell values from multiple ranges in a single call. Each range uses A1 notation.",
     )
-    @auth_provider.grant(GOOGLE_API_URL)
     async def batch_get_values(
-        ctx: Context,
         spreadsheet_id: str,
         ranges: list[str],
+        access_ctx: AccessContext = auth_provider.grant(GOOGLE_API_URL),
     ) -> dict:
         """Read values from multiple ranges.
 
@@ -358,7 +344,6 @@ def register_sheets_tools(mcp: FastMCP) -> None:
             ranges: List of A1 notation ranges (e.g., ['Sheet1!A1:B2', 'Sheet2!C:C']).
         """
         try:
-            access_ctx = await ctx.get_state("keycardai")
             token = get_google_token(access_ctx)
 
             # httpx serializes list values as repeated query params (ranges=...&ranges=...)

@@ -111,6 +111,8 @@ cp .env.example .env
 
 The `key` becomes the tool-name prefix the model sees (`google__list_events`).
 
+The agent uses `claude-sonnet-4-6` by default. Set `ANTHROPIC_MODEL` in `.env` to use another model that supports tool use.
+
 ## 3. Run
 
 ```bash

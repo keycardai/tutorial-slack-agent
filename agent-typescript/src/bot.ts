@@ -118,7 +118,7 @@ export function buildApp(
 
 		let reply: string;
 		try {
-			reply = await runAgent(anthropic, ready, messages);
+			reply = await runAgent(anthropic, ready, messages, settings.anthropicModel);
 		} catch (error) {
 			if (error instanceof ReauthRequired) {
 				// A tool failed because the grant was revoked/expired upstream.

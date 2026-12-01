@@ -20,6 +20,7 @@ export interface Settings {
 	slackBotToken: string;
 	slackAppToken: string;
 	anthropicApiKey: string;
+	anthropicModel: string;
 	mcpServers: ServerEntry[];
 	port: number;
 	baseUrl: string;
@@ -101,6 +102,7 @@ export function loadSettings(): Settings {
 		slackBotToken: process.env.SLACK_BOT_TOKEN ?? "",
 		slackAppToken: process.env.SLACK_APP_TOKEN ?? "",
 		anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
+		anthropicModel: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6",
 		mcpServers: parseServers(process.env.MCP_SERVERS ?? ""),
 		port,
 		baseUrl,

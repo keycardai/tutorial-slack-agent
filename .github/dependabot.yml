@@ -1,0 +1,43 @@
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /agent-python
+    schedule:
+      interval: monthly
+    groups:
+      agent-python-version:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      agent-python-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  - package-ecosystem: uv
+    directory: /google-mcp-server
+    schedule:
+      interval: monthly
+    groups:
+      google-mcp-server-version:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      google-mcp-server-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  - package-ecosystem: npm
+    directory: /agent-typescript
+    schedule:
+      interval: monthly
+    groups:
+      agent-typescript-version:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      agent-typescript-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
