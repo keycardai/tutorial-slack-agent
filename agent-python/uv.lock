@@ -192,21 +192,21 @@ wheels = [
 
 [[package]]
 name = "anthropic"
-version = "0.116.0"
+version = "2.20.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
-    { name = "distro" },
     { name = "docstring-parser" },
-    { name = "httpx" },
+    { name = "httpx2" },
     { name = "jiter" },
+    { name = "opentelemetry-api" },
     { name = "pydantic" },
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/66/a2/d31f14e28d49bae983a3634e38dfb4b31c50110b5e403596c5c6a20b23f8/anthropic-0.116.0.tar.gz", hash = "sha256:5fc248fbb9fe03ef686f8a774f81586bca31a043260aab88b387ea3660f4a396", size = 949149, upload-time = "2026-07-02T19:08:10.534Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/30/30/719b9a853c690db065999043646ad7e26bd45d5639ea2f17bb2c70393c54/anthropic-2.20.0.tar.gz", hash = "sha256:ccea8215a31c3bf5d81eb583c68a4017e1508cb605d2462f65a5cc41ea2d0281", size = 2336077, upload-time = "2026-12-10T18:10:40.079Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/dd/2a1e81cf1b163acc340afc4ec74ed1d86f5eed1a809fabdeed3e0997b346/anthropic-0.116.0-py3-none-any.whl", hash = "sha256:6c0a7698e8d652455da3499978279bb2588c7264d0a35be3666009a4258c8256", size = 956896, upload-time = "2026-07-02T19:08:08.756Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/e3/65da88f8df1e30b7089f6109f56277b88ab68c58eccfdcd0c784a9fec4b2/anthropic-2.20.0-py3-none-any.whl", hash = "sha256:0aeaf59a2136432f2eb56cb99c4567c0e3fb1f844f6a6809fa4b49ab562f88f9", size = 3068657, upload-time = "2026-12-10T18:10:38.574Z" },
 ]
 
 [[package]]
@@ -379,15 +379,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/10/bf/8d6ebc7dded797bd0f0160d52188021211f011a2b164ef0ae1dac4587465/cryptography-50.0.2-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:7a8701d6b584d76e909e3d305b7d126b41439876a5aaf76cddc67fc230eafa2e", size = 4897738, upload-time = "2026-09-30T15:29:43.106Z" },
     { url = "https://files.pythonhosted.org/packages/d4/aa/f3f6e0de7e6253b8baa8b2d8fb9d50924fa75cee3d4624bd4bc1208ee923/cryptography-50.0.2-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:ce47f66801c20ec6c6632453bb5960fe38939e9306970b48b3a5a26de7745d94", size = 5058280, upload-time = "2026-09-30T15:29:44.827Z" },
     { url = "https://files.pythonhosted.org/packages/f6/b6/a1faf3a27ae9405fb34b1713cc73b2d8a26b04d5c561578fa2e6ef3e5bb9/cryptography-50.0.2-cp39-abi3-win_amd64.whl", hash = "sha256:4e81d95e5bafc2d6e34e4bed780e53e4d5b9a2f928573428aa4d35fbec1eb0de", size = 3854095, upload-time = "2026-09-30T15:29:46.782Z" },
-]
-
-[[package]]
-name = "distro"
-version = "1.9.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/fc/f8/98eea607f65de6527f8a2e8885fc8015d3e6f5775df186e443e0964a11c3/distro-1.9.0.tar.gz", hash = "sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed", size = 60722, upload-time = "2023-12-24T09:54:32.31Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", hash = "sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2", size = 20277, upload-time = "2023-12-24T09:54:30.421Z" },
 ]
 
 [[package]]
@@ -682,7 +673,7 @@ wheels = [
 
 [[package]]
 name = "keycardai-mcp"
-version = "2.3.12"
+version = "2.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -695,14 +686,14 @@ dependencies = [
     { name = "nanoid" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b8/29/bbba7c1e0fddd66652bb8cddb4b31c7b45e78d99cdf09d1d6be06778db59/keycardai_mcp-2.3.12.tar.gz", hash = "sha256:d222c2488ec0ad8b43c1444712280b5d2f04d871a60b17c3dce9fe5ad3432ed8", size = 239753, upload-time = "2026-11-26T09:17:34.148Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/29/5e53d835f6c1340cba86d7a00b2ac8152fe3e74dcb209da19312dccc406f/keycardai_mcp-2.6.0.tar.gz", hash = "sha256:4b2d5e0bef91eebcdb27e09861036a4fc50a2c1ad5f23d401b39b9946faa5272", size = 245643, upload-time = "2026-12-10T03:55:20.728Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/4a/9b20859fbafd4c1e0e2a8e478dd6bce9be0879bcea0d9ee596f59915f9fb/keycardai_mcp-2.3.12-py3-none-any.whl", hash = "sha256:704af9d38b8aaa0983cf391ee8edd6e49cec9dcd7c5703982f68b1734742604b", size = 149174, upload-time = "2026-11-26T09:17:32.886Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/46/f5e5dc91f2f06f9c06175f3eb473b19ef46065fbfadb2427bb56a6ccfef3/keycardai_mcp-2.6.0-py3-none-any.whl", hash = "sha256:b09c5d33ccd14ef223f8b0177bc268b605f802cd983c3667a4c7aed9f5ae7fc6", size = 150027, upload-time = "2026-12-10T03:55:19.005Z" },
 ]
 
 [[package]]
 name = "keycardai-oauth"
-version = "0.47.0"
+version = "0.52.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -710,14 +701,14 @@ dependencies = [
     { name = "joserfc" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8f/0e/3235f02892039b4f2cbbe55a6004881bd0fb09d936208da73e2c98e167c2/keycardai_oauth-0.47.0.tar.gz", hash = "sha256:2d078bc30d067a71cc940c8e2ec762f6859887ecd70a1ac8b423c038c068c0ae", size = 368336, upload-time = "2026-11-26T18:57:34.014Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/df/f74d988e75fad2747e3111b51d45e551d8ce50e768a26a0eff62bc82d39f/keycardai_oauth-0.52.4.tar.gz", hash = "sha256:912d2ddd024ea5857e660df13d88040266a88038cc8144f73465589fe976fbbb", size = 487549, upload-time = "2026-12-16T23:24:34.356Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/ac/7c511cc6f47519548c0f1ac32453833d3d24efeab3fd82392e323562f9df/keycardai_oauth-0.47.0-py3-none-any.whl", hash = "sha256:20f972078023c974c4e46b33377c8e234c9677f1e473835f3982213d9091416b", size = 156271, upload-time = "2026-11-26T18:57:32.665Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/d0/accd56f71ea5ac9e922edd05f7651990875c7cd87ad8b197a641bdc026ba/keycardai_oauth-0.52.4-py3-none-any.whl", hash = "sha256:e69b309847e64670de1fa1784b136704e6dc83e378fc65d19432d0c0d02e96d8", size = 184552, upload-time = "2026-12-16T23:24:32.867Z" },
 ]
 
 [[package]]
 name = "keycardai-starlette"
-version = "0.18.0"
+version = "0.21.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -725,9 +716,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "starlette" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a6/de/aaf9af5591ad0696628e80fef53375f0887c66bf5b2484cfeaf109ada71e/keycardai_starlette-0.18.0.tar.gz", hash = "sha256:fd0d452a6d8a0dbb72b9b490822bb774c7081998a06729ee602aa5ea14ea83c7", size = 98597, upload-time = "2026-11-26T19:58:56.703Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/58/6b84f1ebf3462dc7f234ff3069616aca56fdcd23857d1d49f5f10283daff/keycardai_starlette-0.21.3.tar.gz", hash = "sha256:c3349ee8ace0adec28a3422a9d7ea24e60b7e34c974b6810de6c27105fa05fb9", size = 100108, upload-time = "2026-12-16T21:42:55.7Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/39/f0/42c70fefc39a5667ca9a334dff83c1c448cbf1acbb2adc3d2993c866c6bc/keycardai_starlette-0.18.0-py3-none-any.whl", hash = "sha256:c90c57375cf695b11d7c254624dfc4759b74b6731fb97c98cd92d0816ec9b0d1", size = 39184, upload-time = "2026-11-26T19:58:55.81Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/c2/fef9aa42500aac0b71a51f53055826e0be08bed356db28d80b8a7376b57d/keycardai_starlette-0.21.3-py3-none-any.whl", hash = "sha256:6e20c3d883db444ca764c01f68c84cfaf05034dcb3d36b9e516c2baac73759bd", size = 40198, upload-time = "2026-12-16T21:42:54.653Z" },
 ]
 
 [[package]]
@@ -1136,11 +1127,11 @@ crypto = [
 
 [[package]]
 name = "python-dotenv"
-version = "1.2.2"
+version = "1.2.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/82/ed/0301aeeac3e5353ef3d94b6ec08bbcabd04a72018415dcb29e588514bba8/python_dotenv-1.2.2.tar.gz", hash = "sha256:2c371a91fbd7ba082c2c1dc1f8bf89ca22564a087c2c287cd9b662adde799cf3", size = 50135, upload-time = "2026-03-01T16:00:26.196Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0", size = 60824, upload-time = "2026-10-01T05:36:10Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/d7/1959b9648791274998a9c3526f6d0ec8fd2233e4d4acce81bbae76b44b2a/python_dotenv-1.2.2-py3-none-any.whl", hash = "sha256:1d8214789a24de455a8b8bd8ae6fe3c6b69a5e3d64aa8a8e5d68e694bbcb285a", size = 22101, upload-time = "2026-03-01T16:00:25.09Z" },
+    { url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc", size = 23266, upload-time = "2026-10-01T05:36:08.633Z" },
 ]
 
 [[package]]
@@ -1283,14 +1274,14 @@ wheels = [
 
 [[package]]
 name = "slack-bolt"
-version = "1.29.0"
+version = "1.31.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "slack-sdk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3c/2c/7434f5d8c52eafb1e702012e9f291b013bd05985a5b32bde568b2279a28a/slack_bolt-1.29.0.tar.gz", hash = "sha256:b6271ba0a9b71e319c86b40632e6cb6240aacd0433773615b76b890b9a574762", size = 131151, upload-time = "2026-06-30T20:24:44.11Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/ea/108087895b0cd3f9c330530aa2c24c4051cd0795db78ef4771aa37d2e0b7/slack_bolt-1.31.1.tar.gz", hash = "sha256:2949240d2bf17a6f4570d9d09146dc41244a0f895eb24d542ce21935d979fc47", size = 135003, upload-time = "2026-12-09T03:47:22.868Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2f/cc/e5f78a80a1775a4cbb2cc41e8ef433602d5e755ff0d829bd43145015740a/slack_bolt-1.29.0-py2.py3-none-any.whl", hash = "sha256:1835b66b778158f3af0da77603aa18d7dfd82fd9b9a985e25c752f95050ab826", size = 235345, upload-time = "2026-06-30T20:24:42.558Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/5d/692ec3653423073df7a65c653f885aee6f1e12707a7e18feac4bd3f59d83/slack_bolt-1.31.1-py2.py3-none-any.whl", hash = "sha256:7baea96815c356a0b0d0d2515e1b9a47ef581af2d5405601700ac68ccc4b0a3e", size = 236311, upload-time = "2026-12-09T03:47:21.467Z" },
 ]
 
 [[package]]
@@ -1326,15 +1317,15 @@ wheels = [
 
 [[package]]
 name = "starlette"
-version = "1.3.1"
+version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/eb/e3/7c1dc7381d9f8ab7d854328ebfa884e62cb3f3d8549ddfd37c7814f42afa/starlette-1.3.1.tar.gz", hash = "sha256:05d0213193f2fbaae60e2ecb593b4add4262ad4e46536b54abe36f11a71724e0", size = 2703240, upload-time = "2026-06-12T09:23:11.602Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz", hash = "sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b", size = 2734356, upload-time = "2026-10-24T15:04:12.342Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/bb/2799cc2ede3ed41131f8975621e7213dfc7ef4acbbaadfa440f32500c370/starlette-1.3.1-py3-none-any.whl", hash = "sha256:c7372aae11c3c3f26a42df7bd626cec2f47d03483d261d369516a615a53714c6", size = 73632, upload-time = "2026-06-12T09:23:10.017Z" },
+    { url = "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl", hash = "sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4", size = 80571, upload-time = "2026-10-24T15:04:10.371Z" },
 ]
 
 [[package]]
@@ -1364,7 +1355,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.11" },
-    { name = "anthropic", specifier = ">=0.40,<1.0" },
+    { name = "anthropic", specifier = ">=0.40,<3.0" },
     { name = "keycardai-mcp", specifier = ">=2.3.12" },
     { name = "keycardai-oauth", specifier = ">=0.47.0" },
     { name = "python-dotenv", specifier = ">=1.0" },
@@ -1396,15 +1387,15 @@ wheels = [
 
 [[package]]
 name = "uvicorn"
-version = "0.50.2"
+version = "0.56.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "h11" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9f/f6/cc9aadc0e481344a42095d222bfa764122fb8cfba708d1922917bd8bfb01/uvicorn-0.50.2.tar.gz", hash = "sha256:b92bf03509b82bcb9d49e7335b4fd364518ad021c2dc18b4e6a2fec8c955a0bb", size = 93716, upload-time = "2026-07-06T10:38:31.984Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/ed/e5edf642fd8ce51f4695d71ce6ac8a3396bf04ddc0c58fa1e88979096117/uvicorn-0.56.0.tar.gz", hash = "sha256:060a22a20146effda0dc29a84b500504a5645f357b796f2e53c075b39c3ca440", size = 116944, upload-time = "2026-12-07T13:56:52.882Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/aa/f0/7c228ee10c7ab8fd3a21d06579a6f7c6075c6ce72594a20fb5d2f206ff24/uvicorn-0.50.2-py3-none-any.whl", hash = "sha256:4ae72a385630bcc17a0adb8290f26c993865e0b43a2114c2aab96420172c056a", size = 72846, upload-time = "2026-07-06T10:38:30.543Z" },
+    { url = "https://files.pythonhosted.org/packages/89/03/e02c59c64b5e225d7a277e10586ac3e60ddb3c9ee839ce201313520d914a/uvicorn-0.56.0-py3-none-any.whl", hash = "sha256:978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d", size = 88595, upload-time = "2026-12-07T13:56:51.747Z" },
 ]
 
 [[package]]
